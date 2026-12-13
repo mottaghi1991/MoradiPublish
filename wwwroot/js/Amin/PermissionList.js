@@ -33,25 +33,20 @@ function insertArea() {
         url: "../../Admin/PermissionList/insertArea",
         method: "GET",
         contentType: "application/json;charset=UTF-8",
-        dataType: "json",
+        dataType: "text",
         beforeSend: function () {
             StartLoading();
         },
-        success: function (data) {
-            if (data.success == true) {
-                StopLoading();
-              
-                Swal.fire({
-                    title: "موفق!",
-                    text: data.message,
-                    icon: "success",
-                    confirmButtonText: "باشه"
-                }).then(() => {
-                    location.reload();
-                });
-            }
-           
-
+        success: function () {
+            StopLoading();
+            Swal.fire({
+                title: "موفق!",
+                text: "مسیرها با موفقیت همگام‌سازی شدند.",
+                icon: "success",
+                confirmButtonText: "باشه"
+            }).then(() => {
+                location.reload();
+            });
         },
         error: function (data) {
             StopLoading();
