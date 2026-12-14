@@ -98,7 +98,7 @@ function sendVerificationCode(phoneValue) {
         })
         .catch(error => {
             console.error('Error:', error);
-            Swal.fire({ title: "خطا!", text: "خطا در ارتباط با سرور", icon: "error", confirmButtonText: "باشه" });
+            Swal.fire({ title: "خطا!", text: "درخواست ارسال نشد؛ ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.", icon: "error", confirmButtonText: "باشه" });
         });
 }
 function ResendVerificationCode() {
@@ -120,7 +120,7 @@ function ResendVerificationCode() {
         })
         .catch(error => {
             console.error('Error:', error);
-            Swal.fire({ title: "خطا!", text: "خطا در ارتباط با سرور", icon: "error", confirmButtonText: "باشه" });
+            Swal.fire({ title: "خطا!", text: "درخواست ارسال نشد؛ ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.", icon: "error", confirmButtonText: "باشه" });
         });
 }
 
@@ -169,7 +169,7 @@ function handleCodeSubmit(event) {
         })
         .catch(error => {
             console.error('Error:', error);
-            Swal.fire({ title: "خطا!", text: "خطا در ارتباط با سرور", icon: "error", confirmButtonText: "باشه" });
+            Swal.fire({ title: "خطا!", text: "درخواست ارسال نشد؛ ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.", icon: "error", confirmButtonText: "باشه" });
         });
 }
 

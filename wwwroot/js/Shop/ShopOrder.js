@@ -128,6 +128,17 @@ function updateCartView(cart) {
 
 
 // --- عملیات سرور ---
+async function getCartRequestErrorMessage(response, fallback) {
+    try {
+        const body = await response.clone().text();
+        let payload;
+        try { payload = JSON.parse(body); } catch { return body && !body.startsWith("<") ? body : fallback; }
+        return payload.message || payload.Message || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 function loadServerCart() {
     console.log("📥 دریافت سبد از سرور...");
 
@@ -164,12 +175,12 @@ function removeFromCart(productId) {
             method: 'POST',
             credentials: 'include'
         })
-            .then(res => {
-                if (!res.ok) throw new Error(`⛔ خطا: ${res.status}`);
+            .then(async res => {
+                if (!res.ok) throw new Error(await getCartRequestErrorMessage(res, "حذف کالا از سبد خرید انجام نشد؛ دوباره تلاش کنید."));
                 console.log(`🗑️ محصول ${productId} از سبد سرور حذف شد`);
                 loadServerCart();
             })
-            .catch(err => console.error("🚨 خطا در حذف آیتم (سرور):", err));
+            .catch(err => Swal.fire('خطا', err.message, 'error'));
     } else {
         const cart = readGuestCart().filter(item => item.id !== productId);
         saveGuestCart(cart);
@@ -224,24 +235,16 @@ function addToCart(productId, name, price, Quantity, stockValue) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId: Number(productId), Quantity })
         })
-            .then(res => {
-                if (!res.ok) throw new Error(`⛔ خطا: ${res.status}`);
+            .then(async res => {
+                if (!res.ok) throw new Error(await getCartRequestErrorMessage(res, "افزودن کالا به سبد خرید انجام نشد؛ دوباره تلاش کنید."));
                 return res.json();
             })
             .then(() => {
                 loadServerCart();
-                Swal.fire({
-                    icon: 'success',
-                    title: 'ثبت موفق',
-                    text: 'محصول با موفقیت به سبد خرید افزوده شد.',
-                    confirmButtonText: 'باشه',
-                    confirmButtonColor: '#28a745', // سبز
-                    timer: 2000,
-                    timerProgressBar: true
-                });
+                showAppMessage('success', 'محصول با موفقیت به سبد خرید افزوده شد.');
 
             })
-            .catch(err => console.error("🚨 ارور در افزودن به سرور:", err));
+            .catch(err => Swal.fire('خطا', err.message, 'error'));
     } else {
         let cart = readGuestCart();
         const existing = cart.find(item => item.id == productId);
@@ -279,15 +282,7 @@ function addToCart(productId, name, price, Quantity, stockValue) {
             cart.push({ id: productId, name, price, Quantity: Math.min(Quantity, stockValue), maxStock: stockValue, image: '' });
         }
         saveGuestCart(cart);
-        Swal.fire({
-            icon: 'success',
-            title: 'ثبت موفق',
-            text: 'محصول با موفقیت به سبد خرید افزوده شد.',
-            confirmButtonText: 'باشه',
-            confirmButtonColor: '#28a745', // سبز
-            timer: 2000,
-            timerProgressBar: true
-        });
+        showAppMessage('success', 'محصول با موفقیت به سبد خرید افزوده شد.');
         updateCartView(cart);
         updateCartCount(cart);
     }
@@ -381,8 +376,8 @@ function changeCartQuantity(productId, newQty) {
             credentials: 'include',
             body: JSON.stringify({ productId, quantity: newQty })
         })
-            .then(res => {
-                if (!res.ok) throw new Error(`⛔ پاسخ نامعتبر: ${res.status}`);
+            .then(async res => {
+                if (!res.ok) throw new Error(await getCartRequestErrorMessage(res, "به‌روزرسانی تعداد کالا انجام نشد؛ دوباره تلاش کنید."));
                 return res.json();
             })
             .then(result => {
@@ -395,7 +390,7 @@ function changeCartQuantity(productId, newQty) {
             })
             .catch(err => {
                 console.error("🚨 خطا در تغییر تعداد سمت سرور:", err);
-                Swal.fire('خطا', 'ارتباط با سرور برقرار نشد', 'error');
+                Swal.fire('خطا', err.message || 'ارتباط با سرور برقرار نشد؛ دوباره تلاش کنید.', 'error');
             });
     }
     else {

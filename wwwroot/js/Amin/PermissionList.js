@@ -54,7 +54,7 @@ function insertArea() {
           
             Swal.fire({
                 title: "خطا!",
-                text: "عملیات با خطا انجام شد .",
+                text: data.responseJSON?.message || data.responseJSON?.Message || "همگام‌سازی مسیرها انجام نشد؛ لطفاً دوباره تلاش کنید.",
                 icon: "error",
                 confirmButtonText: "باشه"
             });
@@ -65,6 +65,12 @@ function insertArea() {
     });
 
 };
+function showPermissionRequestError(xhr) {
+    const response = xhr.responseJSON;
+    const message = response?.message || response?.Message || "بارگذاری اطلاعات انجام نشد؛ لطفاً دوباره تلاش کنید.";
+    Swal.fire({ title: "خطا!", text: message, icon: "error", confirmButtonText: "باشه" });
+}
+
 function LoadController(MyArea) {
 
 
@@ -82,7 +88,7 @@ function LoadController(MyArea) {
             $("#SearchController").html(s);
         },
         error: function (data) {
-            console.log(data);
+            showPermissionRequestError(data);
 
         }
     });
@@ -120,9 +126,7 @@ function FillParent(Id) {
      
         },
         error: function (data) {
-            console.log("error");
-            alert(data);
-            console.log(data);
+            showPermissionRequestError(data);
 
 
         }
@@ -147,9 +151,7 @@ function FillController(Id) {
             $("#searchController").html(s);
         },
         error: function (data) {
-            console.log("error");
-            alert(data);
-            console.log(data);
+            showPermissionRequestError(data);
 
 
         }
@@ -172,7 +174,7 @@ function Edit(Id) {
 
         },
         error: function (response1) {
-            console.log(response1);
+            showPermissionRequestError(response1);
         }
 
     })
@@ -195,7 +197,7 @@ function AddParentMenu() {
 
         },
         error: function (response1) {
-            console.log(response1);
+            showPermissionRequestError(response1);
         }
 
     })
